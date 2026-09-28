@@ -640,15 +640,19 @@ function renderRuchers(){
   </div>
   <div class="card">
     <h2>Apiculteurs partenaires</h2>
-    <table><tr><th>Nom</th><th>Contact</th><th>Localisation</th><th>Ruches</th><th></th></tr>
+    <table><tr><th>Nom</th><th>Contact</th><th>Localisation</th><th>Ruches</th><th>Accès boutique (ruches)</th><th></th></tr>
     ${apiculteurs.map(p=>{
       const nbRuches = state.ruches.filter(r=>r.partenaire_id===p.id).length;
       const msg = encodeURIComponent("Bonjour "+p.nom+", c'est le moment de commencer le retrait du miel brut. Merci de nous contacter pour organiser la collecte. — APISERVICE MONDE");
       const phone = cleanPhoneIntl(p.contact);
       return `<tr><td>${p.nom}</td><td class="muted">${p.contact||'—'}</td><td class="muted">${p.localisation||'—'}</td><td>${nbRuches}</td>
+      <td>${p.user_id
+        ? `<span class="pill pill-ok">Compte lié</span> <button class="btn btn-sm" data-unlink-partenaire="${p.id}">Délier</button>`
+        : `<form class="inline" style="gap:6px" data-link-partenaire-form="${p.id}"><input type="email" placeholder="Email du compte boutique" required style="min-width:160px"><button class="btn btn-sm" type="submit">Lier</button></form>`}</td>
       <td>${p.contact?`<a class="btn btn-sm" href="https://wa.me/${phone}?text=${msg}" target="_blank">WhatsApp</a> <a class="btn btn-sm" href="sms:${phone}?body=${msg}">SMS</a>`:'<span class="muted">Pas de contact</span>'}</td></tr>`;
-    }).join('') || '<tr><td colspan="5" class="muted">Aucun apiculteur enregistré (Paramètres → Apiculteurs & fournisseurs).</td></tr>'}
+    }).join('') || '<tr><td colspan="6" class="muted">Aucun apiculteur enregistré (Paramètres → Apiculteurs & fournisseurs).</td></tr>'}
     </table>
+    <p class="muted" style="margin-top:10px">L'apiculteur doit d'abord créer lui-même un compte depuis la boutique en ligne (comme un client). Une fois cela fait, entrez son email ici pour lui ouvrir l'accès à "Mes ruches" dans la boutique.</p>
   </div>
   <div class="card">
     <h2>Ajouter une ruche</h2>
@@ -1373,6 +1377,21 @@ function bindHandlers(){
     });
     setTimeout(()=>map.invalidateSize(), 100);
   }
+  document.querySelectorAll('[data-link-partenaire-form]').forEach(form=>form.onsubmit=async e=>{
+    e.preventDefault();
+    const partenaireId = form.dataset.linkPartenaireForm;
+    const email = form.querySelector('input[type="email"]').value.trim();
+    const {error} = await sb.rpc('link_partenaire_by_email', {partenaire_id_param:partenaireId, target_email:email});
+    if(error){ alert('Erreur : '+error.message); return; }
+    await refreshAll(); render();
+  });
+  document.querySelectorAll('[data-unlink-partenaire]').forEach(btn=>btn.onclick=async ()=>{
+    if(!confirm("Retirer l'accès à l'espace ruches pour ce compte ?")) return;
+    const {error} = await sb.rpc('unlink_partenaire', {partenaire_id_param:btn.dataset.unlinkPartenaire});
+    if(error){ alert('Erreur : '+error.message); return; }
+    await refreshAll(); render();
+  });
+
   const fRuche = document.getElementById('form-ruche');
   if(fRuche) fRuche.onsubmit = async e=>{
     e.preventDefault();
