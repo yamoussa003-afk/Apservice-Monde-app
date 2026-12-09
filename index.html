@@ -254,7 +254,7 @@ td .btn{white-space:nowrap}
 .nav-panel button:hover{background:var(--accent-clair,#FBF7EA);color:var(--accent-text)}
 .nav-panel button.active{background:#F4E8C8;color:var(--accent-text)}
 .nav-user{display:flex;align-items:center;gap:12px;margin-left:auto;white-space:nowrap}
-.nav-user .muted{color:var(--sidebar-text-dim);font-size:12px;max-width:190px;overflow:hidden;text-overflow:ellipsis}
+.nav-user .muted{color:var(--sidebar-text-dim);font-size:12px;max-width:270px;overflow:hidden;text-overflow:ellipsis}
 .topnav .nav-user .btn{height:auto;min-height:0;padding:7px 12px;border:1px solid rgba(255,255,255,.28);border-radius:6px;color:#fff;font-size:12.5px}
 .topnav .nav-user .btn:hover{background:rgba(255,255,255,.12)}
 @media(max-width:1100px){.nav-user .muted{display:none}.topnav button{padding:0 11px}.topnav-in{gap:16px}}
@@ -348,6 +348,10 @@ async function dbUpsertSingleton(table, row){
 
 async function refreshAll(){
   if(!sb) return;
+  try{
+    const rr = await sb.rpc('mon_role');
+    monRole = rr.error ? 'admin' : (rr.data || 'aucun');
+  }catch(e){ monRole = 'admin'; }
   for(const t of TABLES){
     let {data, error} = await sb.from(t).select('*').order('created_at',{ascending:false});
     if(error){
@@ -475,6 +479,26 @@ function bindLoginHandlers(){
 }
 
 /* ============================== NAVIGATION ============================== */
+let monRole = 'admin';
+const ROLES = {admin:'Administrateur', gestionnaire:'Gestionnaire', vendeur:'Vendeur / caisse', comptable:'Comptable'};
+const ROLES_DESC = {
+  admin:'Accès complet, y compris Trésorerie et gestion du personnel.',
+  gestionnaire:'Achats, production, ventes, stock, formations, ruchers, paramètres. Pas de trésorerie ni de gestion du personnel.',
+  vendeur:'Ventes, commandes en ligne, inscriptions et mouvements de stock. Lecture du reste.',
+  comptable:'Trésorerie et paiements. Lecture seule sur les autres pages.'
+};
+const ONGLETS_ROLE = {
+  admin:null,
+  gestionnaire:['dashboard','achats','production','ventes','commandes-en-ligne','formations','ruchers','journal','stock','parametres'],
+  vendeur:['dashboard','ventes','commandes-en-ligne','formations','stock','journal'],
+  comptable:['dashboard','tresorerie','achats','ventes','commandes-en-ligne','journal','stock'],
+  aucun:[]
+};
+function ongletAutorise(id){ const l = ONGLETS_ROLE[monRole]; return !l || l.includes(id); }
+function renderNonAutorise(){
+  return `${pageHead('Accès','Compte non autorisé',`Votre compte n'a pas encore accès au back-office`,[])}
+  <div class="card"><p>Demandez à un administrateur d'ajouter votre email dans <strong>Configuration → Personnel</strong>, puis cliquez sur « Actualiser les données ».</p></div>`;
+}
 const NAV = [
   {label:'Tableau de bord', tabs:[['dashboard','Dashboard']]},
   {label:'Opérations', tabs:[['achats','Achats'],['production','Production'],['ventes','Ventes'],['commandes-en-ligne','Commandes en ligne'],['formations','Formations'],['ruchers','Ruchers'],['journal','Journal']]},
@@ -492,7 +516,7 @@ function renderSidebar(){
     ['Stock',NAV[2].tabs],
     ['Finances',NAV[3].tabs],
     ['Configuration',[['parametres','Paramètres'],['personnel','Personnel']]]
-  ];
+  ].map(([t,tabs])=>[t,tabs.filter(([id])=>ongletAutorise(id))]).filter(([,tabs])=>tabs.length);
   const items = groupes.map(([titre,tabs])=>{
     if(tabs.length===1) return btn(tabs[0][0],tabs[0][1]);
     const actif = tabs.some(([id])=>id===currentTab);
@@ -507,7 +531,7 @@ function renderSidebar(){
     <div class="topnav-in">
       <div class="brand"><i class="hex"></i><span>APISERVICE MONDE<small>Gestion intégrée</small></span></div>
       <nav class="nav-items">${items}</nav>
-      <div class="nav-user"><span class="muted">${session?.user?.email||''}</span><button id="btn-signout" class="btn btn-sm">Se déconnecter</button></div>
+      <div class="nav-user"><span class="muted">${esc(session?.user?.email||'')}${ROLES[monRole]?' · '+ROLES[monRole]:''}</span><button id="btn-signout" class="btn btn-sm">Se déconnecter</button></div>
     </div>
   </div>`;
 }
@@ -1020,21 +1044,36 @@ async function loadPersonnel(){
   if(!error && data) personnelList = data;
 }
 function renderPersonnel(){
+  const opts = sel => Object.entries(ROLES).map(([v,l])=>`<option value="${v}" ${sel===v?'selected':''}>${l}</option>`).join('');
   return `
-  ${pageHead('Configuration','Personnel',`Comptes autorisés à utiliser le back-office APISERVICE MONDE`,[])}
+  ${pageHead('Configuration','Personnel',`Comptes autorisés à utiliser le back-office APISERVICE MONDE, et leur rôle`,[])}
   <div class="card">
     <h2>Ajouter un membre du personnel</h2>
-    <p class="muted">La personne doit d'abord créer elle-même un compte depuis l'écran de connexion du back-office (avec son email et un mot de passe). Une fois cela fait, entrez son email ci-dessous pour lui donner accès.</p>
+    <p class="muted">La personne doit d'abord créer elle-même un compte depuis l'écran de connexion du back-office (avec son email et un mot de passe). Une fois cela fait, entrez son email ci-dessous et choisissez son rôle.</p>
     <form class="inline" id="form-add-personnel">
       <label style="min-width:280px">Email du compte déjà créé<input type="email" name="email" required></label>
+      <label>Rôle<select name="role">${opts('vendeur')}</select></label>
       <button class="btn btn-primary" type="submit">Autoriser l'accès</button>
     </form>
   </div>
   <div class="card">
     <h2>Membres actuels</h2>
-    <table><tr><th>Email</th><th>Ajouté le</th><th></th></tr>
-    ${personnelList.map(p=>`<tr><td>${p.email}</td><td class="muted">${new Date(p.created_at).toLocaleDateString('fr-FR')}</td><td>${p.id!==session?.user?.id?`<button class="btn btn-sm btn-danger-outline" data-remove-personnel="${p.email}">Retirer</button>`:'<span class="muted">Vous</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Aucun membre chargé — cliquez sur Actualiser les données.</td></tr>'}
+    <table><tr><th>Email</th><th>Rôle</th><th>Ajouté le</th><th></th></tr>
+    ${personnelList.map(p=>{
+      const moi = p.id===session?.user?.id;
+      return `<tr><td>${esc(p.email)}</td>
+      <td>${moi?`<span class="pill pill-accent">${ROLES[p.role]||esc(p.role)}</span>`:`<select data-role-personnel="${esc(p.email)}">${opts(p.role)}</select>`}</td>
+      <td class="muted">${new Date(p.created_at).toLocaleDateString('fr-FR')}</td>
+      <td>${moi?'<span class="muted">Vous</span>':`<button class="btn btn-sm btn-danger-outline" data-remove-personnel="${esc(p.email)}">Retirer</button>`}</td></tr>`;
+    }).join('') || '<tr><td colspan="4" class="muted">Aucun membre chargé — cliquez sur Actualiser les données.</td></tr>'}
     </table>
+  </div>
+  <div class="card">
+    <h2>Que peut faire chaque rôle ?</h2>
+    <table><tr><th>Rôle</th><th>Droits</th></tr>
+    ${Object.entries(ROLES).map(([v,l])=>`<tr><td><strong>${l}</strong></td><td class="muted">${ROLES_DESC[v]}</td></tr>`).join('')}
+    </table>
+    <p class="muted" style="margin-top:10px">Ces limites sont appliquées par la base de données, pas seulement par l'affichage.</p>
   </div>`;
 }
 
@@ -1117,11 +1156,13 @@ function render(){
     return;
   }
   if(!session){ renderLogin(); return; }
-  const view = ({
+  if(!ongletAutorise(currentTab)) currentTab = 'dashboard';
+  const vueNormale = ({
     dashboard:renderDashboard, stock:renderStock, achats:renderAchats, production:renderProduction,
     ventes:renderVentes, formations:renderFormations, journal:renderJournal, tresorerie:renderTresorerie,
     'commandes-en-ligne':renderCommandesEnLigne, parametres:renderParametres, personnel:renderPersonnel, ruchers:renderRuchers
   })[currentTab] || renderDashboard;
+  const view = monRole==='aucun' ? renderNonAutorise : vueNormale;
   const changementOnglet = (window.__dernierOnglet !== currentTab);
   window.__dernierOnglet = currentTab;
   document.getElementById('app').innerHTML = `
@@ -1684,12 +1725,17 @@ function bindHandlers(){
     e.preventDefault();
     const f = new FormData(fAddPersonnel);
     const email = (f.get('email')||'').trim();
-    const {error} = await sb.rpc('add_personnel_by_email', {target_email:email});
+    const {error} = await sb.rpc('add_personnel_by_email', {target_email:email, target_role:f.get('role')||'vendeur'});
     if(error){ alert('Erreur : '+error.message); return; }
     alert(email+' a maintenant accès au back-office.');
     fAddPersonnel.reset();
     await loadPersonnel(); render();
   };
+  document.querySelectorAll('[data-role-personnel]').forEach(sel=>sel.onchange=async ()=>{
+    const {error} = await sb.rpc('definir_role_personnel', {target_email:sel.dataset.rolePersonnel, nouveau_role:sel.value});
+    if(error){ alert('Erreur : '+error.message); }
+    await loadPersonnel(); render();
+  });
   document.querySelectorAll('[data-remove-personnel]').forEach(btn=>btn.onclick=async ()=>{
     const email = btn.dataset.removePersonnel;
     if(!confirm('Retirer l\'accès de '+email+' au back-office ?')) return;
