@@ -148,6 +148,79 @@ input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-vis
   .main{padding:16px}
   .main label{min-width:0 !important;max-width:100%}
 }
+
+/* ===== PAGES INTERNES ===== */
+.page-head{background:linear-gradient(90deg,rgba(36,28,10,.97) 45%,rgba(36,28,10,.85)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66v32M0 98V82' fill='none' stroke='%23F0B13C' stroke-width='2'/%3E%3C/svg%3E"),#241C0A;color:#fff;border-radius:12px;padding:26px 28px;margin-bottom:22px}
+.page-head .ph-kicker{margin:0;font-size:12.5px;font-weight:700;color:var(--miel)}
+.page-head h1{color:#fff;font-size:clamp(26px,3.4vw,36px);margin:6px 0 4px}
+.page-head p{margin:0;color:#e6dcc0;font-size:14.5px}
+.ph-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:20px}
+.ph-kpi{background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.14);border-radius:8px;padding:12px 14px}
+.ph-kpi span{display:block;font-size:12px;color:#e6dcc0}
+.ph-kpi strong{display:block;font-size:22px;margin-top:2px}
+.ph-kpi.alerte strong{color:var(--miel)}
+.card>h2{padding-bottom:10px;margin-bottom:14px;border-bottom:1px solid var(--border)}
+.card>form.inline{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px 16px;align-items:end}
+.card>form.inline>.btn{justify-self:start;padding:11px 22px}
+.card input,.card select,.card textarea{padding:10px 11px}
+tbody tr:hover td,table tr:hover td{background:#FBF7EA}
+th{background:#FBF7EA}
+td .btn{white-space:nowrap}
+.order{border:1px solid var(--border);border-left:6px solid var(--border-strong);border-radius:10px;padding:16px;margin-bottom:16px;background:#fff}
+.order[data-statut="en_attente"]{border-left-color:var(--miel)}
+.order[data-statut="payé"],.order[data-statut="expédié"]{border-left-color:#3b82c4}
+.order[data-statut="livré"]{border-left-color:var(--ok)}
+.order[data-statut="annulé"]{border-left-color:var(--danger);opacity:.78}
+.order>.inline{display:flex;flex-wrap:wrap;gap:14px;align-items:flex-end;margin-top:14px !important}
+.order>.inline label{flex:1 1 200px;max-width:320px}
+.order .o-total{font-size:20px;font-weight:800}
+.order table{margin-top:10px}
+.empty{text-align:center;padding:30px 10px}
+@media(max-width:860px){
+  .page-head{padding:20px 18px}
+  .card>form.inline{grid-template-columns:1fr}
+  .card>form.inline>.btn{justify-self:stretch}
+  .order .inline{flex-direction:column;align-items:stretch}
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes vue-entree{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes vue-pop{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes vue-glisse{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+@keyframes fondu{from{opacity:0}to{opacity:1}}
+@keyframes modal-entree{from{opacity:0;transform:translateY(16px) scale(.97)}to{opacity:1;transform:none}}
+.view-anim>*{animation:vue-entree .5s cubic-bezier(.2,.7,.2,1) both}
+.view-anim>*:nth-child(1){animation-delay:0s}
+.view-anim>*:nth-child(2){animation-delay:.08s}
+.view-anim>*:nth-child(3){animation-delay:.16s}
+.view-anim>*:nth-child(4){animation-delay:.24s}
+.view-anim>*:nth-child(5){animation-delay:.32s}
+.view-anim>*:nth-child(n+6){animation-delay:.4s}
+.view-anim .ph-kpi,.view-anim .stat{animation:vue-pop .5s cubic-bezier(.2,.7,.2,1) both}
+.view-anim .ph-kpi:nth-child(1),.view-anim .stat:nth-child(1){animation-delay:.18s}
+.view-anim .ph-kpi:nth-child(2),.view-anim .stat:nth-child(2){animation-delay:.26s}
+.view-anim .ph-kpi:nth-child(3),.view-anim .stat:nth-child(3){animation-delay:.34s}
+.view-anim .ph-kpi:nth-child(4),.view-anim .stat:nth-child(4){animation-delay:.42s}
+.view-anim .ph-kpi:nth-child(n+5),.view-anim .stat:nth-child(n+5){animation-delay:.5s}
+.view-anim .order{animation:vue-entree .5s cubic-bezier(.2,.7,.2,1) both}
+.view-anim .order:nth-child(2){animation-delay:.1s}
+.view-anim .order:nth-child(3){animation-delay:.18s}
+.view-anim .order:nth-child(n+4){animation-delay:.26s}
+.sidebar button{transition:background .2s ease,color .2s ease,padding-left .2s ease,border-color .2s ease}
+.sidebar button:not(.active):hover{padding-left:21px}
+.btn,.stat,.card,.ph-kpi,.order{transition:transform .2s ease,box-shadow .2s ease,background .2s ease,opacity .2s ease}
+.btn:hover{transform:translateY(-1px)}
+.btn:active{transform:translateY(1px)}
+.stat:hover,.ph-kpi:hover{transform:translateY(-3px)}
+.stat:hover{box-shadow:0 8px 22px rgba(58,46,16,.12)}
+.lp-hero .lp-grid>div:first-child{animation:vue-entree .7s cubic-bezier(.2,.7,.2,1) both}
+.lp-hero .login-card{animation:modal-entree .7s .15s cubic-bezier(.2,.7,.2,1) both}
+.lp-cards{animation:vue-entree .7s .3s cubic-bezier(.2,.7,.2,1) both}
+.modal-overlay{animation:fondu .2s ease both}
+.modal-panel{animation:modal-entree .3s cubic-bezier(.2,.7,.2,1) both}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none !important;transition:none !important}
+}
 </style>
 </head>
 <body>
@@ -179,6 +252,10 @@ let state = {
 };
 
 function esc(v){ return String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function pageHead(kicker,titre,sous,kpis){
+  return `<div class="page-head"><p class="ph-kicker">${kicker}</p><h1>${titre}</h1><p>${sous}</p>
+  ${kpis.length?`<div class="ph-kpis">${kpis.map(k=>`<div class="ph-kpi ${k[2]?'alerte':''}"><span>${k[0]}</span><strong>${k[1]}</strong></div>`).join('')}</div>`:''}</div>`;
+}
 function uid(p){ return p+'_'+Math.random().toString(36).slice(2,9); }
 function nowISO(){ return new Date().toISOString(); }
 function fmt(n){ return (Number(n)||0).toLocaleString('fr-FR',{maximumFractionDigits:2})+' F'; }
@@ -397,9 +474,8 @@ function renderDashboard(){
   const alertes = state.articles.filter(a=>state.sites.reduce((s,site)=>s+getStock(site.id,a.id),0) < a.seuil_min).length;
   const totalCreances = computeCreances();
   return `
-  <h1>Tableau de bord</h1>
-  <p class="muted">Vue d'ensemble de l'activité</p>
-  <div class="grid" style="margin-top:16px">
+  ${pageHead(`Vue d'ensemble`,'Tableau de bord',`Vue d'ensemble de l'activité`,[])}
+  <div class="grid">
     <div class="stat"><div class="label">Valeur du stock</div><div class="value">${fmt(valeurStock)}</div></div>
     <div class="stat"><div class="label">Recettes du jour (boutique + en ligne + formations)</div><div class="value">${fmt(ventesJour)}</div></div>
     <div class="stat"><div class="label">Ce qu'on vous doit (créances)</div><div class="value" style="color:${totalCreances?'var(--warn)':'inherit'}">${fmt(totalCreances)}</div></div>
@@ -415,8 +491,7 @@ function renderStock(){
   const q = (window.__stockFilter||'').toLowerCase();
   const list = state.articles.filter(a=>!q || a.nom.toLowerCase().includes(q) || (a.code_barre||'').toLowerCase().includes(q));
   return `
-  <h1>Articles &amp; Stock</h1>
-  <p class="muted">Miel brut, produits finis / dérivés, et équipement</p>
+  ${pageHead('Stock','Articles &amp; Stock',`Miel brut, produits finis / dérivés, et équipement`,[["Articles",state.articles.length],["Articles sous seuil",state.articles.filter(a=>state.sites.reduce((s,site)=>s+getStock(site.id,a.id),0)<a.seuil_min).length,true],["Sites",state.sites.length]])}
   <div class="card">
     <form class="inline" id="form-stock-search">
       <label style="min-width:220px">Rechercher<input type="text" name="q" value="${window.__stockFilter||''}" placeholder="Nom ou code-barres"></label>
@@ -468,9 +543,16 @@ function bindArticleForm(formId, fixedCategorie){
 /* ============================== ACHATS ============================== */
 function renderAchats(){
   const list = state.achats;
+  const montantAch = list.reduce((s,c)=>s+c.quantite*c.prix_unitaire,0);
+  const attAch = list.filter(c=>c.statut==='en_attente');
+  const montantAtt = attAch.reduce((s,c)=>s+c.quantite*c.prix_unitaire,0);
   return `
-  <h1>Achats</h1>
-  <p class="muted">Miel brut auprès des apiculteurs, équipement auprès des fournisseurs</p>
+  ${pageHead('Approvisionnement','Achats','Miel brut auprès des apiculteurs, équipement auprès des fournisseurs',[
+    ['Achats enregistrés', list.length],
+    ['Montant total', fmt(montantAch)],
+    ['À réceptionner', attAch.length, attAch.length>0],
+    ['Montant en attente', fmt(montantAtt), montantAtt>0]
+  ])}
   <div class="card">
     <h2>Nouvel achat</h2>
     <form class="inline" id="form-achat">
@@ -504,8 +586,7 @@ function renderAchats(){
 /* ============================== PRODUCTION / RECETTES ============================== */
 function renderProduction(){
   return `
-  <h1>Production</h1>
-  <p class="muted">Transformation du miel brut en produits finis et dérivés</p>
+  ${pageHead('Transformation','Production',`Transformation du miel brut en produits finis et dérivés`,[["Recettes",state.recettes.length],["Productions lancées",state.ordres_production.length]])}
   <div class="card">
     <h2>Lancer une production</h2>
     <form class="inline" id="form-prod">
@@ -565,9 +646,17 @@ function renderProduction(){
 /* ============================== VENTES ============================== */
 function renderVentes(){
   const list = state.ventes;
+  const jourV = localDateStr(new Date()), moisV = jourV.slice(0,7);
+  const mtV = v=>v.quantite*v.prix_unitaire;
+  const venteJour = list.filter(v=>localDateStr(v.created_at)===jourV).reduce((s,v)=>s+mtV(v),0);
+  const venteMois = list.filter(v=>localDateStr(v.created_at).slice(0,7)===moisV).reduce((s,v)=>s+mtV(v),0);
   return `
-  <h1>Ventes</h1>
-  <p class="muted">Ventes en boutique (saisie interne)</p>
+  ${pageHead('Boutique','Ventes','Ventes en boutique (saisie interne)',[
+    ["Aujourd'hui", fmt(venteJour)],
+    ['Ce mois-ci', fmt(venteMois)],
+    ['Ventes enregistrées', list.length],
+    ['Total cumulé', fmt(list.reduce((s,v)=>s+mtV(v),0))]
+  ])}
   <div class="card">
     <h2>Nouvelle vente</h2>
     <form class="inline" id="form-vente">
@@ -593,8 +682,7 @@ function renderVentes(){
 /* ============================== FORMATIONS ============================== */
 function renderFormations(){
   return `
-  <h1>Formations</h1>
-  <p class="muted">Catalogue (présentiel ou vidéo à la demande), sessions programmées et inscriptions</p>
+  ${pageHead('Formation','Formations',`Catalogue (présentiel ou vidéo à la demande), sessions programmées et inscriptions`,[["Formations au catalogue",state.formations.length],["Sessions à venir",state.sessions_formation.filter(x=>new Date(x.date_debut)>=new Date()).length],["Inscriptions",state.inscriptions.length]])}
   <div class="card">
     <h2>Catalogue de formations</h2>
     <div class="table-wrap"><table><tr><th>Titre</th><th>Type</th><th>Durée</th><th>Prix</th><th></th></tr>
@@ -659,21 +747,27 @@ function renderFormations(){
 /* ============================== COMMANDES EN LIGNE ============================== */
 function renderCommandesEnLigne(){
   const list = state.commandes_client;
+  const nbS = st=>list.filter(c=>c.statut===st).length;
+  const caCmd = list.filter(c=>c.statut!=='annulé').reduce((s,c)=>s+c.montant_total,0);
   return `
-  <h1>Commandes en ligne</h1>
-  <p class="muted">Commandes passées par les clients depuis la boutique</p>
+  ${pageHead('Boutique en ligne','Commandes en ligne','Commandes passées par les clients depuis la boutique',[
+    ['En attente', nbS('en_attente'), nbS('en_attente')>0],
+    ['Payées / expédiées', nbS('payé')+nbS('expédié')],
+    ['Livrées', nbS('livré')],
+    ['Montant hors annulées', fmt(caCmd)]
+  ])}
   <div class="card">
     ${list.map(c=>{
       const lignes = state.commande_lignes.filter(l=>l.commande_id===c.id);
-      return `<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px">
+      return `<div class="order" data-statut="${esc(c.statut)}">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <div>
             <strong>${esc(c.nom_client||'—')}</strong> · <span class="muted">${esc(c.contact_client||'')}</span>
             <div class="muted">${new Date(c.created_at).toLocaleString('fr-FR')} · ${esc(c.adresse_livraison||'Pas d\'adresse fournie')}</div>
           </div>
           <div style="text-align:right">
-            <div style="font-weight:700">${fmt(c.montant_total)}</div>
-            <span class="pill ${c.statut==='payé'?'pill-ok':c.statut==='annulé'?'pill-danger':c.statut==='livré'?'pill-ok':'pill-warn'}">${c.statut}</span>
+            <div class="o-total">${fmt(c.montant_total)}</div>
+            <span class="pill ${c.statut==='payé'?'pill-ok':c.statut==='annulé'?'pill-danger':c.statut==='livré'?'pill-ok':'pill-warn'}">${esc(String(c.statut).replace('_',' '))}</span>
           </div>
         </div>
         <table style="margin-top:8px"><tr><th>Article</th><th>Quantité</th><th>Prix</th><th>Sous-total</th></tr>
@@ -691,7 +785,7 @@ function renderCommandesEnLigne(){
           ${c.stock_deduit ? '<span class="pill pill-ok">Stock déjà déduit</span>' : `<button class="btn btn-primary" data-confirm-order="${c.id}">Confirmer &amp; déduire le stock</button>`}
         </div>
       </div>`;
-    }).join('') || '<p class="muted">Aucune commande en ligne pour le moment.</p>'}
+    }).join('') || '<p class="muted empty">Aucune commande en ligne pour le moment.</p>'}
   </div>`;
 }
 
@@ -705,8 +799,7 @@ function cleanPhoneIntl(contact){
 function renderRuchers(){
   const apiculteurs = state.partenaires.filter(p=>p.type==='apiculteur');
   return `
-  <h1>Ruchers</h1>
-  <p class="muted">Localisation des ruches de vos apiculteurs partenaires, et rappels de récolte</p>
+  ${pageHead('Terrain','Ruchers',`Localisation des ruches de vos apiculteurs partenaires, et rappels de récolte`,[["Apiculteurs partenaires",state.partenaires.filter(p=>p.type==='apiculteur').length],["Ruches suivies",state.ruches.length]])}
   <div class="card">
     <h2>Carte des ruches</h2>
     <div id="ruches-map" style="height:360px;border-radius:8px;border:1px solid var(--border)"></div>
@@ -750,8 +843,7 @@ function renderRuchers(){
 function renderJournal(){
   const list = state.mouvements;
   return `
-  <h1>Journal</h1>
-  <p class="muted">Historique complet des mouvements de stock</p>
+  ${pageHead('Stock','Journal',`Historique complet des mouvements de stock`,[["Mouvements enregistrés",state.mouvements.length]])}
   <div class="card">
     <h2>Ajustement manuel de stock</h2>
     <form class="inline" id="form-ajustement">
@@ -795,7 +887,7 @@ function renderTresorerie(){
   }).filter(i=>i.reste>0);
   const creancesCommandes = state.commandes_client.filter(c=>c.statut==='en_attente');
   return `
-  <h1>Trésorerie</h1>
+  ${pageHead('Finances','Trésorerie','Solde, encaissements, décaissements et créances',[])}
   <div class="grid" style="margin-bottom:16px">
     <div class="stat"><div class="label">Solde actuel</div><div class="value">${fmt(solde)}</div></div>
     <div class="stat"><div class="label">Encaissements (ventes + formations + autres)</div><div class="value" style="color:var(--ok)">${fmt(encaissements)}</div></div>
@@ -849,8 +941,7 @@ async function loadPersonnel(){
 }
 function renderPersonnel(){
   return `
-  <h1>Personnel</h1>
-  <p class="muted">Comptes autorisés à utiliser le back-office APISERVICE MONDE</p>
+  ${pageHead('Configuration','Personnel',`Comptes autorisés à utiliser le back-office APISERVICE MONDE`,[])}
   <div class="card">
     <h2>Ajouter un membre du personnel</h2>
     <p class="muted">La personne doit d'abord créer elle-même un compte depuis l'écran de connexion du back-office (avec son email et un mot de passe). Une fois cela fait, entrez son email ci-dessous pour lui donner accès.</p>
@@ -869,7 +960,7 @@ function renderPersonnel(){
 
 function renderParametres(){
   return `
-  <h1>Paramètres</h1>
+  ${pageHead('Configuration','Paramètres','Connexion, sites et partenaires',[])}
   <div class="section card">
     <h2>Connexion Supabase</h2>
     <p class="muted">Créez un projet gratuit sur supabase.com, exécutez le script SQL fourni, puis collez l'URL du projet et la clé publique (publishable key) ci-dessous.</p>
@@ -941,6 +1032,8 @@ function render(){
     ventes:renderVentes, formations:renderFormations, journal:renderJournal, tresorerie:renderTresorerie,
     'commandes-en-ligne':renderCommandesEnLigne, parametres:renderParametres, personnel:renderPersonnel, ruchers:renderRuchers
   })[currentTab] || renderDashboard;
+  const changementOnglet = (window.__dernierOnglet !== currentTab);
+  window.__dernierOnglet = currentTab;
   document.getElementById('app').innerHTML = `
   <div class="layout">
     ${renderSidebar()}
@@ -949,10 +1042,11 @@ function render(){
         <span class="pill ${sb?'pill-ok':'pill-warn'}">${sb?'Connecté à Supabase':'Non connecté'}</span>
         <button class="btn" id="btn-refresh">Actualiser les données</button>
       </div>
-      ${view()}
+      <div class="view ${changementOnglet?'view-anim':''}">${view()}</div>
     </div>
   </div>`;
   bindHandlers();
+  if(changementOnglet) window.scrollTo({top:0});
 }
 
 /* ============================== MODALS D'ÉDITION ============================== */
