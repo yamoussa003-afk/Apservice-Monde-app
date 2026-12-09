@@ -91,6 +91,63 @@ form.inline{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
 .modal-panel label{display:flex;flex-direction:column;gap:4px;font-size:11.5px;color:var(--text-2)}
 .modal-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:6px}
 .btn-danger{background:var(--danger);color:#fff;border-color:var(--danger)}
+
+/* ===== NOUVELLE INTERFACE ===== */
+:root{--bg:#F7F6F2;--surface:#fff;--border:#E8E3D5;--miel:#F0B13C;--nuit:#241C0A;--text-3:#7d7149}
+.main{max-width:1280px;min-width:0}
+h1{font-size:28px;letter-spacing:-.01em}
+h2{font-size:17px}
+.card{border-radius:12px;padding:22px;box-shadow:0 2px 10px rgba(58,46,16,.05);overflow-x:auto}
+.grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.stat{border-radius:12px;padding:18px;border-top:4px solid var(--accent);box-shadow:0 2px 10px rgba(58,46,16,.05)}
+.stat .label{font-size:12.5px}
+.stat .value{font-size:26px;margin-top:6px}
+th{padding:10px 8px;text-transform:uppercase;letter-spacing:.04em;font-size:10.5px}
+td{padding:10px 8px}
+.btn{border-radius:6px;font-weight:600}
+.btn-primary{background:#8F5E10;border-color:#8F5E10}
+.btn-primary:hover{background:#74490A}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--miel);outline-offset:1px}
+.sidebar{background:var(--nuit)}
+.sidebar button.active{background:rgba(240,177,60,.16);border-left-color:var(--miel)}
+
+/* Écran de connexion */
+#login-screen{display:block;background:var(--bg)}
+.lp-header{background:#fff;border-bottom:1px solid var(--border)}
+.lp-wrap{width:min(1160px,100% - 32px);margin-inline:auto}
+.lp-logo{display:flex;align-items:center;gap:12px;min-height:76px;font-weight:800;font-size:19px}
+.lp-logo i{width:38px;height:42px;background:var(--miel);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.lp-logo small{display:block;font-weight:400;font-size:11.5px;color:var(--text-2)}
+.lp-hero{background:linear-gradient(90deg,rgba(36,28,10,.97) 40%,rgba(36,28,10,.82)),url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='98'%3E%3Cpath d='M28 66L0 50V16L28 0l28 16v34L28 66v32M0 98V82' fill='none' stroke='%23F0B13C' stroke-width='2'/%3E%3C/svg%3E"),#241C0A;color:#fff;padding:64px 0 120px}
+.lp-grid{display:grid;grid-template-columns:1fr 360px;gap:48px;align-items:center}
+.lp-kicker{font-weight:700;font-size:13px;margin:0}
+.lp-title{font-size:clamp(32px,4.6vw,56px);line-height:1.08;margin:18px 0;letter-spacing:-.02em}
+.lp-title span{display:block;color:var(--miel)}
+.lp-intro{font-size:17px;line-height:1.6;max-width:30em}
+#login-screen .login-card{width:100%;color:var(--text);border:0;border-radius:10px;box-shadow:0 18px 50px rgba(0,0,0,.35)}
+.login-card h2{font-size:21px;text-align:center;margin:0}
+.login-card input{padding:11px}
+.login-card .btn-primary{padding:12px;font-size:15px}
+.lp-cards{display:grid;grid-template-columns:repeat(4,1fr);background:#fff;border:1px solid var(--border);border-radius:8px;margin-top:-56px;position:relative;margin-bottom:40px}
+.lp-card{padding:22px;border-right:1px solid var(--border)}
+.lp-card:last-child{border:0}
+.lp-card strong{display:block;margin-bottom:4px}
+.lp-card span{font-size:13px;color:var(--text-2)}
+
+@media(max-width:860px){
+  .lp-grid{grid-template-columns:1fr;gap:28px}
+  .lp-hero{padding:36px 0 90px}
+  .lp-cards{grid-template-columns:1fr 1fr}
+  .lp-card{border-bottom:1px solid var(--border)}
+  .layout{flex-direction:column}
+  .sidebar{width:100%;flex-direction:row;align-items:center;overflow-x:auto;padding:8px;position:sticky;top:0;z-index:900}
+  .sidebar>*{flex:0 0 auto}
+  .sidebar .brand{border:0;margin:0;padding:0 12px 0 4px;font-size:14px}
+  .sidebar .nav-section{display:none}
+  .sidebar button{width:auto;gap:6px;border-left:0;border-radius:6px;padding:8px 12px;white-space:nowrap}
+  .main{padding:16px}
+  .main label{min-width:0 !important;max-width:100%}
+}
 </style>
 </head>
 <body>
@@ -121,6 +178,7 @@ let state = {
   supabaseKey: SUPABASE_KEY
 };
 
+function esc(v){ return String(v??'').replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function uid(p){ return p+'_'+Math.random().toString(36).slice(2,9); }
 function nowISO(){ return new Date().toISOString(); }
 function fmt(n){ return (Number(n)||0).toLocaleString('fr-FR',{maximumFractionDigits:2})+' F'; }
@@ -225,18 +283,33 @@ let loginMode = 'signin';
 function renderLogin(){
   document.getElementById('app').innerHTML = `
   <div id="login-screen">
-    <div class="login-card">
-      <h1>APISERVICE MONDE</h1>
-      <p class="muted">Gestion intégrée</p>
-      <form id="form-login">
-        <label>Email<input type="email" name="email" required></label>
-        <label>Mot de passe<input type="password" name="password" required minlength="6"></label>
-        <button class="btn btn-primary" type="submit">${loginMode==='signin'?'Se connecter':"S'inscrire"}</button>
-      </form>
-      <div class="switch">
-        ${loginMode==='signin' ? `Pas de compte ? <a id="to-signup">Créer un compte</a>` : `Déjà un compte ? <a id="to-signin">Se connecter</a>`}
+    <header class="lp-header"><div class="lp-wrap lp-logo"><i></i><div>APISERVICE MONDE<small>Gestion intégrée</small></div></div></header>
+    <div class="lp-hero">
+      <div class="lp-wrap lp-grid">
+        <div>
+          <p class="lp-kicker">Gestion apicole</p>
+          <h1 class="lp-title">De la ruche à la vente. <span>Pilotez mieux.</span></h1>
+          <p class="lp-intro">Achats, production, ventes, formations et trésorerie réunis dans un seul espace.</p>
+        </div>
+        <div class="login-card">
+          <h2>${loginMode==='signin'?'Connexion':'Créer un compte'}</h2>
+          <form id="form-login">
+            <label>Email<input type="email" name="email" autocomplete="email" required></label>
+            <label>Mot de passe<input type="password" name="password" required minlength="6"></label>
+            <button class="btn btn-primary" type="submit">${loginMode==='signin'?'Se connecter':"S'inscrire"}</button>
+          </form>
+          <div class="switch">
+            ${loginMode==='signin' ? `Pas de compte ? <a id="to-signup">Créer un compte</a>` : `Déjà un compte ? <a id="to-signin">Se connecter</a>`}
+          </div>
+          <div class="switch" style="margin-top:6px"><a id="to-reconfigure">Reconfigurer la connexion Supabase</a></div>
+        </div>
       </div>
-      <div class="switch" style="margin-top:6px"><a id="to-reconfigure">Reconfigurer la connexion Supabase</a></div>
+    </div>
+    <div class="lp-wrap lp-cards">
+      <div class="lp-card"><strong>Ruchers</strong><span>Suivi et localisation des ruches</span></div>
+      <div class="lp-card"><strong>Production &amp; stock</strong><span>Articles et mouvements par site</span></div>
+      <div class="lp-card"><strong>Ventes</strong><span>Boutique et commandes en ligne</span></div>
+      <div class="lp-card"><strong>Formations</strong><span>Sessions, inscriptions et paiements</span></div>
     </div>
   </div>`;
   bindLoginHandlers();
@@ -595,8 +668,8 @@ function renderCommandesEnLigne(){
       return `<div style="border:1px solid var(--border);border-radius:10px;padding:12px;margin-bottom:12px">
         <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
           <div>
-            <strong>${c.nom_client||'—'}</strong> · <span class="muted">${c.contact_client||''}</span>
-            <div class="muted">${new Date(c.created_at).toLocaleString('fr-FR')} · ${c.adresse_livraison||'Pas d\'adresse fournie'}</div>
+            <strong>${esc(c.nom_client||'—')}</strong> · <span class="muted">${esc(c.contact_client||'')}</span>
+            <div class="muted">${new Date(c.created_at).toLocaleString('fr-FR')} · ${esc(c.adresse_livraison||'Pas d\'adresse fournie')}</div>
           </div>
           <div style="text-align:right">
             <div style="font-weight:700">${fmt(c.montant_total)}</div>
@@ -736,7 +809,7 @@ function renderTresorerie(){
     ${creancesFormations.map(i=>`<tr><td>${i.nom}</td><td class="muted">${sessionLabel(i.session_id)}</td><td>${fmt(i.reste)}</td></tr>`).join('')}
     </table>` : ''}
     ${creancesCommandes.length ? `<h3>Commandes en ligne</h3><table><tr><th>Client</th><th>Date</th><th>Montant</th></tr>
-    ${creancesCommandes.map(c=>`<tr><td>${c.nom_client||'—'}</td><td class="muted">${new Date(c.created_at).toLocaleDateString('fr-FR')}</td><td>${fmt(c.montant_total)}</td></tr>`).join('')}
+    ${creancesCommandes.map(c=>`<tr><td>${esc(c.nom_client||'—')}</td><td class="muted">${new Date(c.created_at).toLocaleDateString('fr-FR')}</td><td>${fmt(c.montant_total)}</td></tr>`).join('')}
     </table>` : ''}
     ${!creancesFormations.length && !creancesCommandes.length ? '<p class="muted">Rien en attente de paiement — tout est à jour.</p>' : ''}
   </div>
@@ -1655,3 +1728,4 @@ if('serviceWorker' in navigator){
 </script>
 </body>
 </html>
+
