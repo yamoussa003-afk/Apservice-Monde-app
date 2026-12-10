@@ -363,7 +363,12 @@ async function refreshAll(){
     if(!error && data) state[t] = data;
   }
   const {data:metaData} = await sb.from('meta').select('*').eq('id','singleton').maybeSingle();
-  if(metaData) state.meta = metaData; else { state.meta = {id:'singleton', solde_initial:0}; await dbUpsertSingleton('meta', state.meta); }
+  if(metaData) state.meta = metaData;
+  else {
+    state.meta = {id:'singleton', solde_initial:0};
+    // Seuls l'administrateur et le comptable peuvent créer la ligne de réglages
+    if(monRole==='admin' || monRole==='comptable') await dbUpsertSingleton('meta', state.meta);
+  }
 }
 
 function subscribeRealtime(){
