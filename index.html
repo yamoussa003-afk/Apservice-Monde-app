@@ -326,8 +326,14 @@ function initSupabase(){
     try{ sb = window.supabase.createClient(state.supabaseUrl, state.supabaseKey); }catch(e){ sb=null; }
   }
 }
+const NOMS_TABLES = {achats:'les achats', articles:'les articles', commande_lignes:'les commandes', commandes_client:'les commandes en ligne', formations:'les formations', inscriptions:'les inscriptions', meta:'les réglages', mouvements:'les mouvements de stock', ordres_production:'la production', paiements:'les paiements', partenaires:'les partenaires', recette_lignes:'les recettes', recettes:'les recettes', ruches:'les ruchers', sessions_formation:'les sessions de formation', sites:'les sites', stock:'le stock', tresorerie_operations:'la trésorerie', ventes:'les ventes'};
 function dbError(table, action, error){
   console.error(table, error);
+  if(/row-level security|permission denied/i.test(error?.message||'')){
+    alert("Action refusée.\n\nVotre rôle ("+(ROLES[monRole]||'sans rôle')+") n'a pas le droit de modifier "+(NOMS_TABLES[table]||table)+".\nRien n'a été enregistré.\n\nSi c'est une erreur, demandez à un administrateur de changer votre rôle (Configuration → Personnel).");
+    refreshAll().then(()=>render());
+    return;
+  }
   alert("Erreur lors de l'enregistrement ("+action+" sur '"+table+"') :\n\n"+(error?.message||error)+"\n\nVotre modification n'a probablement PAS été sauvegardée sur le serveur. Vérifiez votre connexion et réessayez ; si ça persiste, envoyez-moi ce message exact.");
 }
 async function dbInsert(table, row){
@@ -419,6 +425,16 @@ async function handleAuthChange(){
 
 /* ============================== RENDU : LOGIN ============================== */
 let loginMode = 'signin';
+function messageAuth(err, contexte){
+  const m = (err && err.message) || '';
+  if(/already registered/i.test(m)) return "Un compte existe déjà avec cet email.\n\nConnectez-vous avec cet email et votre mot de passe. L'écran passe sur « Connexion ».";
+  if(/invalid login credentials/i.test(m)) return "Email ou mot de passe incorrect.\n\nSi le compte n'existe pas encore, cliquez sur « Créer un compte ».";
+  if(/email not confirmed/i.test(m)) return "Votre email n'est pas encore confirmé. Ouvrez le message reçu par email et cliquez sur le lien de confirmation.";
+  if(/at least \d+ characters|weak password/i.test(m)) return "Le mot de passe est trop court ou trop simple : utilisez au moins 8 caractères.";
+  if(/rate limit|too many/i.test(m)) return "Trop de tentatives. Patientez quelques minutes avant de réessayer.";
+  if(/valid email|invalid email/i.test(m)) return "L'adresse email n'est pas valide.";
+  return (contexte==='inscription' ? "Erreur d'inscription : " : 'Erreur de connexion : ') + m;
+}
 function renderLogin(){
   document.getElementById('app').innerHTML = `
   <div id="login-screen">
@@ -474,10 +490,17 @@ function bindLoginHandlers(){
     if(!sb){ alert("Connectez d'abord l'application à Supabase depuis Paramètres."); return; }
     if(loginMode==='signin'){
       const {error} = await sb.auth.signInWithPassword({email, password});
-      if(error) alert('Erreur de connexion : '+error.message);
+      if(error) alert(messageAuth(error, 'connexion'));
     } else {
       const {error} = await sb.auth.signUp({email, password});
-      if(error) alert("Erreur d'inscription : "+error.message);
+      if(error){
+        alert(messageAuth(error, 'inscription'));
+        if(/already registered/i.test(error.message||'')){
+          loginMode='signin'; renderLogin();
+          const champ = document.querySelector('#form-login [name=email]'); if(champ) champ.value = email;
+          const mdp = document.querySelector('#form-login [name=password]'); if(mdp) mdp.focus();
+        }
+      }
       else alert('Compte créé. Si la confirmation par email est activée, vérifiez votre boîte de réception, sinon vous êtes connecté.');
     }
   };
