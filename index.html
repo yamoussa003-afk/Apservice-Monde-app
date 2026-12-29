@@ -642,6 +642,12 @@ function openNewArticle(cat){
   };
 }
 
+// Enregistre le lien vidéo d'une formation dans la table réservée (repli sur l'ancienne colonne si la table n'existe pas encore)
+async function saveVideoUrl(formationId, url){
+  const {error} = await sb.from('formation_videos').upsert({formation_id:formationId, video_url:url||''});
+  if(error){ await sb.from('formations').update({video_url:url||''}).eq('id', formationId); }
+}
+
 /* ============================== SUPABASE / PERSISTENCE ============================== */
 function initSupabase(){
   if(state.supabaseUrl && state.supabaseKey){
@@ -686,6 +692,11 @@ async function refreshAllCore(){
   if(!sb) return;
   const results = await Promise.all(TABLES.map(async t=>[t, await fetchTable(t)]));
   results.forEach(([t,d])=>{ if(d) state[t] = d; });
+  // Les liens vidéo sont dans une table à part (formation_videos), réservée à l'équipe.
+  try{
+    const {data:vids, error:ve} = await sb.from('formation_videos').select('*');
+    if(!ve && vids){ const m = {}; vids.forEach(v=>m[v.formation_id]=v.video_url); (state.formations||[]).forEach(fo=>{ fo.video_url = m[fo.id] || ''; }); }
+  }catch(e){ /* table pas encore créée : on garde la valeur lue dans formations */ }
   const {data:metaData} = await sb.from('meta').select('*').eq('id','singleton').maybeSingle();
   if(metaData) state.meta = metaData; else { state.meta = {id:'singleton', solde_initial:0}; await dbUpsertSingleton('meta', state.meta); }
 }
@@ -1817,7 +1828,8 @@ function openEditFormation(id){
     e.preventDefault();
     const f = new FormData(e.target);
     Object.assign(f0, {titre:f.get('titre'), type:f.get('type'), video_url:f.get('videoUrl')||'', description:f.get('description'), duree:f.get('duree'), prix:parseFloat(f.get('prix'))||0});
-    await dbUpdate('formations', id, {titre:f0.titre, type:f0.type, video_url:f0.video_url, description:f0.description, duree:f0.duree, prix:f0.prix});
+    await dbUpdate('formations', id, {titre:f0.titre, type:f0.type, description:f0.description, duree:f0.duree, prix:f0.prix});
+    await saveVideoUrl(id, f0.video_url);
     closeModal(); render();
   };
   document.getElementById('modal-delete').onclick = async ()=>{
@@ -2160,8 +2172,9 @@ function bindHandlers(){
   if(fForm) fForm.onsubmit = async e=>{
     e.preventDefault();
     const f = new FormData(fForm);
-    const row = {id:uid('form'), titre:f.get('titre'), type:f.get('type')||'presentiel', video_url:f.get('videoUrl')||'', description:f.get('description')||'', duree:f.get('duree')||'', prix:parseFloat(f.get('prix'))||0, created_at:nowISO()};
-    state.formations.unshift(row); await dbInsert('formations', row); fForm.reset(); render();
+    const row = {id:uid('form'), titre:f.get('titre'), type:f.get('type')||'presentiel', description:f.get('description')||'', duree:f.get('duree')||'', prix:parseFloat(f.get('prix'))||0, created_at:nowISO()};
+    const videoUrl = f.get('videoUrl')||'';
+    state.formations.unshift({...row, video_url:videoUrl}); await dbInsert('formations', row); await saveVideoUrl(row.id, videoUrl); fForm.reset(); render();
   };
   const typeSelect = document.getElementById('formation-type-select');
   if(typeSelect) typeSelect.onchange = ()=>{
