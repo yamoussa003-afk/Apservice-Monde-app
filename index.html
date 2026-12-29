@@ -263,12 +263,25 @@ details.danger-zone[open] summary{margin-bottom:10px}
   .search{flex:1}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important;scroll-behavior:auto !important}}
+/* Impression : @page margin 0 supprime l'en-tête et le pied de page ajoutés par le navigateur
+   (adresse du site, numéro de page). Les marges sont recréées par .pf-head / .pf-foot, qui se répètent sur chaque page. */
+.pf{display:block}
+.pf-head,.pf-foot,.print-head{display:none}
+@page{size:A4;margin:0}
 @media print{
-  .sidebar,.topbar,.no-print,.app-footer,#toasts,#loadbar{display:none !important}
+  .sidebar,.topbar,.no-print,.app-footer,#toasts,#loadbar,.skip{display:none !important}
   .layout{display:block}
   .main{padding:0;max-width:none}
-  body{background:#fff}
-  .card,.stat{border:1px solid #ccc}
+  body{background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pf{display:table;width:100%}
+  .pf-head{display:table-header-group;height:12mm}
+  .pf-foot{display:table-footer-group;height:12mm}
+  .pf-body{display:table-row-group}
+  .pf-body>*{padding-left:12mm;padding-right:12mm}
+  .print-head{display:block;font-size:11px;color:var(--ink-2);border-bottom:1px solid var(--line-strong);padding-bottom:6px;margin-bottom:10px}
+  .card,.stat{border:1px solid #ccc;break-inside:auto}
+  tr{break-inside:avoid}
+  th{background:#fff}
 }
 </style>
 </head>
@@ -1462,9 +1475,12 @@ function render(){
   <div class="layout">
     ${renderSidebar()}
     <div class="main" id="main" tabindex="-1">
+      <div class="pf"><div class="pf-head"></div><div class="pf-body">
       ${renderTopbar()}
+      <div class="print-head">APISERVICE MONDE, ${titleOf(currentTab)}, imprimé le ${new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'})}</div>
       ${view()}
       ${renderFooter()}
+      </div><div class="pf-foot"></div></div>
     </div>
   </div>`;
   document.title = titleOf(currentTab)+' — APISERVICE MONDE';
