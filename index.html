@@ -756,6 +756,37 @@ async function stockDelta(articleId, siteId, delta, categorie, label){
 }
 
 /* ============================== AUTHENTIFICATION ============================== */
+let staffRow = undefined;   // undefined = pas vérifié, null = compte client, objet = membre de l'équipe
+async function checkStaff(){
+  staffRow = undefined;
+  if(!sb || !session) return;
+  const {data, error} = await sb.from('personnel').select('*').eq('id', session.user.id).maybeSingle();
+  staffRow = error ? undefined : (data || null);
+}
+const BOUTIQUE_URL = 'https://yamoussa003-afk.github.io/Apservice-Monde-app-boutique/';
+function renderAccesRefuse(){
+  document.title = 'Accès réservé — APISERVICE MONDE';
+  const verifie = staffRow !== undefined;
+  document.getElementById('app').innerHTML = `
+  <div id="login-screen">
+    <header class="lp-header"><div class="lp-wrap lp-logo"><img class="jar-logo" src="${JAR_SMALL}" alt=""><div>APISERVICE MONDE<small>Gestion intégrée</small></div></div></header>
+    <main class="lp-hero"><div class="lp-wrap" style="max-width:640px">
+      <div class="login-card" style="background:#fff;color:var(--ink);border-radius:var(--r-md);padding:28px">
+        <h2>${verifie ? 'Accès réservé à l\'équipe' : 'Vérification impossible'}</h2>
+        <p class="muted" style="text-align:center">${verifie
+          ? 'Le compte <strong>'+esc(session.user.email)+'</strong> n\'est pas autorisé à utiliser l\'application de gestion. Si vous êtes client, utilisez la boutique. Si vous faites partie de l\'équipe, demandez à l\'administrateur d\'ajouter votre compte dans Personnel.'
+          : 'Impossible de vérifier votre accès pour le moment. Vérifiez votre connexion, puis réessayez.'}</p>
+        <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
+          ${verifie ? `<a class="btn btn-primary" href="${BOUTIQUE_URL}">Aller à la boutique</a>` : `<button class="btn btn-primary" id="btn-retry-staff">Réessayer</button>`}
+          <button class="btn" id="btn-refuse-signout">Se déconnecter</button>
+        </div>
+      </div>
+    </div></main>
+  </div>`;
+  document.getElementById('btn-refuse-signout').onclick = async ()=>{ await sb.auth.signOut(); session=null; staffRow=undefined; render(); };
+  const r = document.getElementById('btn-retry-staff');
+  if(r) r.onclick = async ()=>{ await checkStaff(); if(staffRow){ await refreshAll(); subscribeRealtime(); } render(); };
+}
 async function handleAuthChange(){
   if(!sb) return;
   const {data:{session:s}} = await sb.auth.getSession();
@@ -764,10 +795,11 @@ async function handleAuthChange(){
     const hadSession = !!session;
     session = s2;
     if(event==='TOKEN_REFRESHED') return;
-    if(session && !hadSession){ await refreshAll(); subscribeRealtime(); }
+    if(!session) staffRow = undefined;
+    if(session && !hadSession){ await checkStaff(); if(staffRow){ await refreshAll(); subscribeRealtime(); } }
     render();
   });
-  if(session){ await refreshAll(); subscribeRealtime(); }
+  if(session){ await checkStaff(); if(staffRow){ await refreshAll(); subscribeRealtime(); } }
   render();
 }
 
@@ -1491,6 +1523,7 @@ function render(){
     return;
   }
   if(!session){ renderLogin(); return; }
+  if(!staffRow){ renderAccesRefuse(); return; }
   const view = ({
     dashboard:renderDashboard, stock:renderStock, achats:renderAchats, production:renderProduction,
     ventes:renderVentes, formations:renderFormations, journal:renderJournal, tresorerie:renderTresorerie,
