@@ -760,8 +760,14 @@ let staffRow = undefined;   // undefined = pas vérifié, null = compte client, 
 async function checkStaff(){
   staffRow = undefined;
   if(!sb || !session) return;
+  // 1) la fonction de la base qui sert déjà aux règles de sécurité (is_staff)
+  const r = await sb.rpc('is_staff');
+  if(!r.error && typeof r.data === 'boolean'){ staffRow = r.data ? {id:session.user.id} : null; return; }
+  window.__staffErr = (r.error && r.error.message) || '';
+  // 2) repli : lecture directe de la table personnel
   const {data, error} = await sb.from('personnel').select('*').eq('id', session.user.id).maybeSingle();
-  staffRow = error ? undefined : (data || null);
+  if(error){ window.__staffErr += ' / ' + error.message; staffRow = undefined; return; }
+  staffRow = data || null;
 }
 const BOUTIQUE_URL = 'https://yamoussa003-afk.github.io/Apservice-Monde-app-boutique/';
 function renderAccesRefuse(){
@@ -775,7 +781,7 @@ function renderAccesRefuse(){
         <h2>${verifie ? 'Accès réservé à l\'équipe' : 'Vérification impossible'}</h2>
         <p class="muted" style="text-align:center">${verifie
           ? 'Le compte <strong>'+esc(session.user.email)+'</strong> n\'est pas autorisé à utiliser l\'application de gestion. Si vous êtes client, utilisez la boutique. Si vous faites partie de l\'équipe, demandez à l\'administrateur d\'ajouter votre compte dans Personnel.'
-          : 'Impossible de vérifier votre accès pour le moment. Vérifiez votre connexion, puis réessayez.'}</p>
+          : 'Impossible de vérifier votre accès pour le moment. Vérifiez votre connexion, puis réessayez.<br><small>'+esc(window.__staffErr||'')+'</small>'}</p>
         <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:14px">
           ${verifie ? `<a class="btn btn-primary" href="${BOUTIQUE_URL}">Aller à la boutique</a>` : `<button class="btn btn-primary" id="btn-retry-staff">Réessayer</button>`}
           <button class="btn" id="btn-refuse-signout">Se déconnecter</button>
