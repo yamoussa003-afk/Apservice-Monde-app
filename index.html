@@ -709,7 +709,11 @@ async function refreshAllCore(){
     if(!ve && vids){ const m = {}; vids.forEach(v=>m[v.formation_id]=v.video_url); (state.formations||[]).forEach(fo=>{ fo.video_url = m[fo.id] || ''; }); }
   }catch(e){ /* table pas encore créée : on garde la valeur lue dans formations */ }
   const {data:metaData} = await sb.from('meta').select('*').eq('id','singleton').maybeSingle();
-  if(metaData) state.meta = metaData; else { state.meta = {id:'singleton', solde_initial:0}; await dbUpsertSingleton('meta', state.meta); }
+  if(metaData) state.meta = metaData; else {
+    state.meta = {id:'singleton', solde_initial:0};
+    // Création discrète de la ligne : réservée aux rôles admin et comptable, on n'affiche pas d'erreur pour les autres.
+    if(!window.__metaTried){ window.__metaTried = true; await sb.from('meta').upsert(state.meta); }
+  }
 }
 async function refreshAll(){
   setLoading(true);
