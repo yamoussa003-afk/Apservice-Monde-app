@@ -1446,15 +1446,25 @@ function renderTresorerie(){
 let personnelList = [];
 async function loadPersonnel(){
   if(!sb) return;
-  const {data, error} = await sb.rpc('list_personnel');
-  if(!error && data) personnelList = data;
+  window.__persErr = null;
+  const r = await sb.rpc('list_personnel');
+  if(!r.error && Array.isArray(r.data) && r.data.length){ personnelList = r.data; return; }
+  if(r.error) window.__persErr = 'rpc list_personnel : ' + (r.error.message||r.error.code||'erreur');
+  // repli : lecture directe de la table
+  const d = await sb.from('personnel').select('*');
+  if(!d.error && Array.isArray(d.data) && d.data.length){
+    personnelList = d.data.map(x=>({...x, email: x.email || x.id}));
+    return;
+  }
+  if(d.error) window.__persErr = (window.__persErr? window.__persErr+' | ' : '') + 'table personnel : ' + (d.error.message||d.error.code||'erreur');
+  if(!personnelList.length && session?.user) personnelList = [{id:session.user.id, email:session.user.email, created_at:new Date().toISOString()}];
 }
 function renderPersonnel(){
   return `
   ${pageHead(`Personnel`,`Comptes autorisés à utiliser le back-office APISERVICE MONDE`)}
   <div class="card">
     <h2>Ajouter un membre du personnel</h2>
-    <p class="muted">La personne doit d'abord créer elle-même un compte depuis l'écran de connexion du back-office (avec son email et un mot de passe). Une fois cela fait, entrez son email ci-dessous pour lui donner accès.</p>
+    <p class="muted">La personne doit d'abord créer un compte sur la <a href="${BOUTIQUE_URL}" target="_blank" rel="noopener">boutique APISERVICE</a> (onglet « Créer un compte », avec son email et un mot de passe). Une fois cela fait, entrez son email ci-dessous pour lui donner accès au back-office.</p>
     <form class="inline" id="form-add-personnel">
       <label style="min-width:280px">Email du compte déjà créé<input type="email" name="email" required></label>
       <button class="btn btn-primary" type="submit">Autoriser l'accès</button>
@@ -1463,7 +1473,7 @@ function renderPersonnel(){
   <div class="card">
     <h2>Membres actuels</h2>
     <table><tr><th>Email</th><th>Ajouté le</th><th></th></tr>
-    ${personnelList.map(p=>`<tr><td>${esc(p.email)}</td><td class="muted">${new Date(p.created_at).toLocaleDateString('fr-FR')}</td><td>${p.id!==session?.user?.id?`<button class="btn btn-sm btn-danger-outline" data-remove-personnel="${esc(p.email)}">Retirer</button>`:'<span class="muted">Vous</span>'}</td></tr>`).join('') || '<tr><td colspan="3" class="muted">Aucun membre chargé — cliquez sur Actualiser les données.</td></tr>'}
+    ${personnelList.map(p=>`<tr><td>${esc(p.email)}</td><td class="muted">${new Date(p.created_at).toLocaleDateString('fr-FR')}</td><td>${p.id!==session?.user?.id?`<button class="btn btn-sm btn-danger-outline" data-remove-personnel="${esc(p.email)}">Retirer</button>`:'<span class="muted">Vous</span>'}</td></tr>`).join('') || `<tr><td colspan="3" class="muted">${window.__persErr?'Erreur de chargement — '+esc(window.__persErr)+'. ':''}Aucun membre chargé — cliquez sur Actualiser les données.</td></tr>`}
     </table>
   </div>`;
 }
